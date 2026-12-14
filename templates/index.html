@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Noteify — Personal Notes</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Top Navigation -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand" aria-label="Noteify home">
+        <svg class="brand-mark" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="3" stroke="currentColor" stroke-width="2"/>
+          <line x1="7" y1="9" x2="17" y2="9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <line x1="7" y1="14" x2="13" y2="14" stroke="#B8432A" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span>Noteify</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary">
+        <a href="#features" class="nav-link">Features</a>
+        <a href="#workflow" class="nav-link">How it works</a>
+      </nav>
+
+      <div class="auth-links">
+        <a href="#login" class="nav-link">Login</a>
+        <a href="#register" class="btn btn-primary">Register</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Hero Section (Left-aligned F-pattern for scannability) -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-layout">
+        <div class="hero-copy">
+          <h1 id="hero-title">Keep your personal notes clear, calm, and easy to find.</h1>
+          <p class="hero-lead">
+            Noteify is a focused note-taking space built for everyday writing—capture quick thoughts, organize tasks, and revisit what matters without clutter.
+          </p>
+          <div class="hero-cta">
+            <a href="#register" class="btn btn-primary btn-lg">Create an account</a>
+            <a href="#login" class="btn btn-secondary btn-lg">Sign in</a>
+          </div>
+          <p class="hero-note">Free personal workspace. Sign in anytime to access your notes.</p>
+        </div>
+
+        <aside class="hero-summary" aria-label="Core capabilities">
+          <h2 class="summary-heading">What you can do</h2>
+          <ul class="summary-list">
+            <li>
+              <span class="summary-index">01</span>
+              <div>
+                <strong>Write without distractions</strong>
+                <p>Clean editor focused on plain text, lists, and quick ideas.</p>
+              </div>
+            </li>
+            <li>
+              <span class="summary-index">02</span>
+              <div>
+                <strong>Organize by topic</strong>
+                <p>Group personal notes, reminders, and drafts in one place.</p>
+              </div>
+            </li>
+            <li>
+              <span class="summary-index">03</span>
+              <div>
+                <strong>Update anytime</strong>
+                <p>Edit, refine, or clean up old notes in seconds.</p>
+              </div>
+            </li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features" id="features" aria-labelledby="features-title">
+      <div class="container">
+        <div class="section-header">
+          <h2 id="features-title">Built around the essentials</h2>
+          <p>No bloated toolbars or complicated menus—just the core tools you actually use.</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-item">
+            <span class="feature-rule" aria-hidden="true"></span>
+            <h3>Create Notes</h3>
+            <p>Jot down ideas, meeting notes, or daily reminders the moment they come to mind.</p>
+          </article>
+
+          <article class="feature-item">
+            <span class="feature-rule" aria-hidden="true"></span>
+            <h3>Edit &amp; Maintain</h3>
+            <p>Keep your notes current by updating details or removing items you no longer need.</p>
+          </article>
+
+          <article class="feature-item">
+            <span class="feature-rule" aria-hidden="true"></span>
+            <h3>Clear Organization</h3>
+            <p>Browse a tidy, readable list of your notes so important information stays within reach.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Simple Workflow Section -->
+    <section class="workflow" id="workflow" aria-labelledby="workflow-title">
+      <div class="container">
+        <div class="workflow-box">
+          <div class="workflow-intro">
+            <h2 id="workflow-title">Get started in three simple steps</h2>
+            <p>Set up your personal space and start writing right away.</p>
+          </div>
+          <ol class="workflow-steps">
+            <li>
+              <span class="step-num">1</span>
+              <span><a href="#register" class="inline-link">Register</a> for a personal account</span>
+            </li>
+            <li>
+              <span class="step-num">2</span>
+              <span><a href="#login" class="inline-link">Login</a> to open your workspace</span>
+            </li>
+            <li>
+              <span class="step-num">3</span>
+              <span>Create, organize, and manage your notes</span>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-brand">&copy; 2026 Noteify</p>
+      <nav class="footer-nav" aria-label="Footer">
+        <a href="#features">Features</a>
+        <a href="#workflow">How it works</a>
+        <a href="#login">Login</a>
+        <a href="#register">Register</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
