@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Noteify - Personal Notes</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <title>Noteify — Personal Notes</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=5) }}">
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -36,84 +36,133 @@
   </header>
 
   <main id="main-content">
-    {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-        <div class="container home-flash">
-          <div class="flash-list" role="status" aria-live="polite">
-            {% for category, message in messages %}
-              <div class="alert alert-{{ category }}">{{ message }}</div>
-            {% endfor %}
-          </div>
-        </div>
-      {% endif %}
-    {% endwith %}
-
     <!-- Hero -->
     <section class="hero" aria-labelledby="hero-title">
-      <div class="container hero-inner">
-        <span class="hero-tag">
-          <span class="hero-tag-dot" aria-hidden="true"></span>
-          Noteify Workspace
-        </span>
-        <h1 id="hero-title">
-          Write faster. Keep every thought <span class="text-accent">clearer.</span>
-        </h1>
-        <p class="hero-lead">
-          A sleek, distraction-free personal notes app built for capturing ideas, tasks, and everyday reminders without clutter.
-        </p>
-        <div class="hero-cta">
-          {% if session.get('user_id') %}
-            <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg">Go to Dashboard</a>
-            <a href="{{ url_for('logout') }}" class="btn btn-secondary btn-lg">Logout</a>
-          {% else %}
-            <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">Create account</a>
-            <a href="{{ url_for('login') }}" class="btn btn-secondary btn-lg">Sign in</a>
-          {% endif %}
+      <div class="container hero-grid">
+        <div class="anim-in">
+          <span class="hero-tag">
+            <span class="hero-tag-dot" aria-hidden="true"></span>
+            Personal Notes Workspace
+          </span>
+          <h1 id="hero-title">
+            Write faster. Keep every idea <span class="highlight-word">organized.</span>
+          </h1>
+          <p class="hero-lead">
+            Noteify gives your thoughts, tasks, and daily notes a tactile, distraction-free home—easy to capture, filter, and revisit anytime.
+          </p>
+          <div class="hero-cta">
+            {% if session.get('user_id') %}
+              <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg">Open Dashboard &rarr;</a>
+              <a href="{{ url_for('logout') }}" class="btn btn-secondary btn-lg">Logout</a>
+            {% else %}
+              <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">Start Writing Free &rarr;</a>
+              <a href="{{ url_for('login') }}" class="btn btn-secondary btn-lg">Sign in</a>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Tactile Note Cards Showcase -->
+        <div class="hero-showcase anim-in anim-delay-1" aria-hidden="true">
+          <article class="showcase-card accent-gold">
+            <div class="showcase-top">
+              <span class="pill-tag marigold">Ideas</span>
+              <span class="showcase-time">Pinned</span>
+            </div>
+            <h3>Product Roadmap Notes</h3>
+            <p>Keep quick feature thoughts, drafts, and priorities cleanly sorted in one place.</p>
+          </article>
+
+          <article class="showcase-card">
+            <div class="showcase-top">
+              <span class="pill-tag tangerine">Work</span>
+              <span class="showcase-time">Updated today</span>
+            </div>
+            <h3>Weekly Standup Summary</h3>
+            <p>Review completed milestones, open questions, and next steps without clutter.</p>
+          </article>
+
+          <article class="showcase-card accent-coral">
+            <div class="showcase-top">
+              <span class="pill-tag coral">Reading</span>
+              <span class="showcase-time">Saved</span>
+            </div>
+            <h3>Book Takeaways</h3>
+            <p>Highlight favorite quotes and key lessons so you can find them in seconds.</p>
+          </article>
         </div>
       </div>
     </section>
 
-    <!-- Bento Features -->
+    <!-- Craft UI Feature Cards -->
     <section class="features" id="features" aria-labelledby="features-title">
       <div class="container">
-        <div class="section-header">
-          <h2 id="features-title">Everything you need, nothing you don't</h2>
-          <p>Focused tools to capture, edit, and organize your personal notes.</p>
+        <div class="section-header anim-in">
+          <h2 id="features-title">Designed for everyday clarity</h2>
+          <p>Focused tools that feel effortless—from capturing quick thoughts to managing your whole library.</p>
         </div>
 
-        <div class="bento-grid">
-          <article class="bento-card">
-            <div class="bento-icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 20h9"></path>
-                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-              </svg>
+        <div class="craft-grid">
+          <article class="craft-card anim-in anim-delay-1">
+            <div class="craft-card-thumb tint-marigold" aria-hidden="true">
+              <div class="thumb-top">
+                <span class="thumb-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 20h9"></path>
+                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                  </svg>
+                </span>
+                <span class="pill-tag marigold">Capture</span>
+              </div>
+              <div class="thumb-lines">
+                <span></span>
+                <span class="short"></span>
+              </div>
             </div>
-            <h3>Create Notes</h3>
-            <p>Capture quick thoughts, meeting notes, and ideas the second they hit.</p>
+            <h3>Create &amp; Read Full Notes</h3>
+            <p>Jot down ideas in seconds and open any note in a clean full-screen reader modal.</p>
+            <a href="{{ url_for('dashboard') if session.get('user_id') else url_for('register') }}" class="card-cta">Start Capturing &rarr;</a>
           </article>
 
-          <article class="bento-card">
-            <div class="bento-icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                <polyline points="14 2 14 8 20 8"></polyline>
-                <line x1="16" y1="13" x2="8" y2="13"></line>
-                <line x1="16" y1="17" x2="8" y2="17"></line>
-              </svg>
+          <article class="craft-card anim-in anim-delay-2">
+            <div class="craft-card-thumb tint-tangerine" aria-hidden="true">
+              <div class="thumb-top">
+                <span class="thumb-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+                    <line x1="7" y1="7" x2="7.01" y2="7"></line>
+                  </svg>
+                </span>
+                <span class="pill-tag tangerine">Organize</span>
+              </div>
+              <div class="thumb-lines">
+                <span></span>
+                <span class="short"></span>
+              </div>
             </div>
-            <h3>Edit &amp; Maintain</h3>
-            <p>Update details, refine drafts, and clean up old notes effortlessly.</p>
+            <h3>Categories &amp; Favorites</h3>
+            <p>Filter by Work, Personal, Education, Ideas, or Reading, and star notes that matter most.</p>
+            <a href="{{ url_for('dashboard') if session.get('user_id') else url_for('register') }}" class="card-cta">Explore Categories &rarr;</a>
           </article>
 
-          <article class="bento-card">
-            <div class="bento-icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-              </svg>
+          <article class="craft-card anim-in anim-delay-3">
+            <div class="craft-card-thumb tint-coral" aria-hidden="true">
+              <div class="thumb-top">
+                <span class="thumb-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                  </svg>
+                </span>
+                <span class="pill-tag coral">Control</span>
+              </div>
+              <div class="thumb-lines">
+                <span></span>
+                <span class="short"></span>
+              </div>
             </div>
-            <h3>Stay Organized</h3>
-            <p>Keep your personal workspace tidy so important notes stay easy to find.</p>
+            <h3>Hide, Restore &amp; Edit</h3>
+            <p>Keep your main board tidy by hiding older notes and restoring or editing them anytime.</p>
+            <a href="{{ url_for('dashboard') if session.get('user_id') else url_for('register') }}" class="card-cta">Try Workspace &rarr;</a>
           </article>
         </div>
       </div>
@@ -124,8 +173,8 @@
       <div class="container">
         <div class="workflow-panel">
           <div class="workflow-copy">
-            <h2 id="workflow-title">Ready in three steps</h2>
-            <p>Create your account and start organizing your notes right away.</p>
+            <h2 id="workflow-title">Ready in three quick steps</h2>
+            <p>Set up your Noteify account and start organizing your thoughts right away.</p>
           </div>
           <ol class="workflow-steps">
             <li>
@@ -138,7 +187,7 @@
             </li>
             <li>
               <span class="step-pill">03</span>
-              <span>Create, manage, and organize your notes</span>
+              <span>Create, star, hide, and organize your notes</span>
             </li>
           </ol>
         </div>

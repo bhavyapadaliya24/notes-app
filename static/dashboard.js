@@ -540,6 +540,11 @@ document.addEventListener("DOMContentLoaded", () => {
   closeModalBtn.addEventListener("click", closeModal);
   cancelModalBtn.addEventListener("click", closeModal);
 
+  // Staggered entrance animation for note cards
+  notesGrid.querySelectorAll(".note-card").forEach((card, idx) => {
+    card.style.animationDelay = `${Math.min(idx * 45, 240)}ms`;
+  });
+
   // Sync initial view if backend rendered a specific active_view
   const initialActiveNav = document.querySelector(".nav-item.active");
   if (initialActiveNav && initialActiveNav.dataset.section !== "Dashboard") {
