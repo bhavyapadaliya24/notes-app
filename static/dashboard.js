@@ -172,6 +172,11 @@ document.addEventListener("DOMContentLoaded", () => {
       subViewSubtitle.textContent = "Manage your profile username and account password.";
     }
 
+    const href = targetItem.getAttribute("href");
+    if (href && window.history && window.history.replaceState) {
+      window.history.replaceState(null, "", href);
+    }
+
     closeMobileSidebar();
   }
 
@@ -473,7 +478,8 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   if (openSettingsUserBtn) {
-    openSettingsUserBtn.addEventListener("click", () => {
+    openSettingsUserBtn.addEventListener("click", (e) => {
+      e.preventDefault();
       const settingsNav = document.querySelector('.nav-item[data-section="Settings"]');
       if (settingsNav) setActiveNav(settingsNav);
     });

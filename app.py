@@ -8,6 +8,7 @@ app = Flask(__name__)
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///noteify.db"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 app.config["SECRET_KEY"] = "dev-secret-key"
+app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0
 
 db.init_app(app)
 
@@ -114,6 +115,12 @@ def dashboard():
         return redirect(url_for("dashboard"))
 
     elif request.method == "GET":
+        if not session.get("user_email"):
+            current_user = db.session.get(User, session["user_id"])
+            if current_user:
+                session["user_email"] = current_user.email
+                session["user_name"] = current_user.name
+
         all_notes = Note.query.filter_by(user_id=session["user_id"]).order_by(Note.created_at.desc()).all()
         active_notes = [note for note in all_notes if not note.is_archived]
         hidden_notes = [note for note in all_notes if note.is_archived]

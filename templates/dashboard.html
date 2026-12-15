@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dashboard — Noteify</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css', v=4) }}">
 </head>
 <body>
   <div class="dash-shell" id="dashShell">
@@ -85,13 +85,13 @@
 
       <!-- User Profile & Logout -->
       <div class="sidebar-footer">
-        <button type="button" class="user-card user-card-btn" id="openSettingsUserBtn" title="Account settings">
+        <a href="{{ url_for('dashboard', view='settings') }}" class="user-card user-card-btn" id="openSettingsUserBtn" title="Account settings">
           <div class="avatar" aria-hidden="true">{{ (session.get('user_name', 'U')[:2])|upper }}</div>
           <div class="user-meta">
             <div class="user-name">{{ session.get('user_name', 'User') }}</div>
             <div class="user-email">{{ session.get('user_email', '') }}</div>
           </div>
-        </button>
+        </a>
         <a href="{{ url_for('logout') }}" class="logout-btn">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
@@ -181,7 +181,7 @@
         {% endwith %}
 
         <!-- Welcome Header (Dashboard Overview) -->
-        <section class="welcome-bar" id="welcomeSection" aria-label="Welcome">
+        <section class="welcome-bar" id="welcomeSection" aria-label="Welcome" {% if active_view != 'dashboard' %}hidden{% endif %}>
           <div>
             <h2 class="welcome-title">Welcome back, {{ session.get('user_name', 'User') }}</h2>
             <p class="welcome-subtitle">Capture, filter, and organize your personal notes in one place.</p>
@@ -194,7 +194,7 @@
         </section>
 
         <!-- Stats Cards (Dashboard Overview) -->
-        <section class="stats-grid" id="statsSection" aria-label="Note statistics">
+        <section class="stats-grid" id="statsSection" aria-label="Note statistics" {% if active_view != 'dashboard' %}hidden{% endif %}>
           <article class="stat-card">
             <div class="stat-top">
               <span class="stat-label">Total Notes</span>
@@ -251,15 +251,15 @@
           </article>
         </section>
 
-        <!-- Sub-view Header (shown for All Notes / Favorites / Categories) -->
-        <section class="view-header" id="subViewHeader" hidden>
+        <!-- Sub-view Header (shown for All Notes / Favorites / Categories / Settings) -->
+        <section class="view-header" id="subViewHeader" {% if active_view == 'dashboard' %}hidden{% endif %}>
           <div>
-            <h2 id="subViewTitle">All Notes</h2>
-            <p id="subViewSubtitle">Browse and filter every note in your workspace.</p>
+            <h2 id="subViewTitle">{{ 'Account Settings' if active_view == 'settings' else 'All Notes' }}</h2>
+            <p id="subViewSubtitle">{{ 'Manage your profile username and account password.' if active_view == 'settings' else 'Browse and filter every note in your workspace.' }}</p>
           </div>
-          <button type="button" class="btn btn-primary" id="subViewCreateBtn">Create New Note</button>
+          <button type="button" class="btn btn-primary" id="subViewCreateBtn" {% if active_view == 'settings' %}hidden{% endif %}>Create New Note</button>
         </section>
-        <section class="section-block" id="categoriesSection" aria-labelledby="categoriesHeading">
+        <section class="section-block" id="categoriesSection" aria-labelledby="categoriesHeading" {% if active_view in ['favorites', 'hidden', 'settings'] %}hidden{% endif %}>
           <div class="section-head">
             <h3 id="categoriesHeading">Categories</h3>
             <button type="button" class="link-btn" id="resetFilterBtn">Show all</button>
@@ -304,7 +304,7 @@
         </section>
 
         <!-- Notes Grid -->
-        <section class="section-block" id="notesSection" aria-labelledby="recentNotesHeading">
+        <section class="section-block" id="notesSection" aria-labelledby="recentNotesHeading" {% if active_view == 'settings' %}hidden{% endif %}>
           <div class="section-head">
             <h3 id="recentNotesHeading">Your Notes</h3>
             <a href="#all-notes" class="link-btn" id="viewAllNotesLink">View All &rarr;</a>
@@ -368,7 +368,7 @@
         </section>
 
         <!-- Account Settings Section -->
-        <section class="settings-section" id="settingsSection" aria-label="Account Settings" hidden>
+        <section class="settings-section" id="settingsSection" aria-label="Account Settings" {% if active_view != 'settings' %}hidden{% endif %}>
           <div class="settings-grid">
             <!-- Profile Update Card -->
             <article class="settings-card">
@@ -560,6 +560,6 @@
     </div>
   </div>
 
-  <script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+  <script src="{{ url_for('static', filename='dashboard.js', v=4) }}"></script>
 </body>
 </html>
