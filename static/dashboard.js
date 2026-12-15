@@ -62,6 +62,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let activeCategory = "all";
   let onlyFavorites = false;
   let showHidden = false;
+  let activeSection = "Dashboard";
 
   // Sidebar collapse (desktop) & drawer (mobile)
   function toggleSidebar() {
@@ -85,6 +86,7 @@ document.addEventListener("DOMContentLoaded", () => {
     navItems.forEach((item) => item.classList.remove("active"));
     targetItem.classList.add("active");
     const section = targetItem.dataset.section || "Dashboard";
+    activeSection = section;
     pageTitle.textContent = section;
 
     if (section === "Dashboard") {
@@ -231,6 +233,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const query = searchInput.value.trim().toLowerCase();
     const cards = notesGrid.querySelectorAll(".note-card");
     let visibleCount = 0;
+    const isOverviewCap =
+      activeSection === "Dashboard" && activeCategory === "all" && !onlyFavorites && !showHidden && !query;
 
     cards.forEach((card) => {
       const title = card.querySelector(".note-title").textContent.toLowerCase();
@@ -244,10 +248,26 @@ document.addEventListener("DOMContentLoaded", () => {
       const matchesFav = !onlyFavorites || isFav;
       const matchesSearch = !query || title.includes(query) || preview.includes(query);
 
-      const show = matchesHidden && matchesCategory && matchesFav && matchesSearch;
+      let show = matchesHidden && matchesCategory && matchesFav && matchesSearch;
+      if (show && isOverviewCap && visibleCount >= 6) {
+        show = false;
+      }
+
       card.hidden = !show;
       if (show) visibleCount += 1;
     });
+
+    if (visibleCount === 0) {
+      if (showHidden) {
+        emptyState.textContent = "No hidden notes yet. Notes you hide from view will appear here.";
+      } else if (onlyFavorites) {
+        emptyState.textContent = "No starred notes yet. Click the star icon on any note to favorite it.";
+      } else if (query || activeCategory !== "all") {
+        emptyState.textContent = "No matching notes found. Try clearing your search or selecting another category.";
+      } else {
+        emptyState.innerHTML = 'No notes yet. Click <strong>Create New Note</strong> to add your first note.';
+      }
+    }
 
     emptyState.hidden = visibleCount > 0;
   }

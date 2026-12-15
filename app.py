@@ -1,14 +1,22 @@
+import os
 from flask import Flask, render_template, request, redirect, url_for, flash, session, jsonify
 from sqlalchemy import or_
 from werkzeug.security import generate_password_hash, check_password_hash
-from models import db, User, Note,Note
+from models import db, User, Note
 
 app = Flask(__name__)
 
-app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///noteify.db"
+app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL", "sqlite:///noteify.db")
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-app.config["SECRET_KEY"] = "dev-secret-key"
+app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-noteify-secret-key")
 app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0
+
+ALLOWED_CATEGORIES = {"Work", "Personal", "Education", "Ideas", "Reading", "Others"}
+
+
+def normalize_category(raw_category: str) -> str:
+    value = (raw_category or "").strip()
+    return value if value in ALLOWED_CATEGORIES else "Others"
 
 db.init_app(app)
 
@@ -100,7 +108,7 @@ def dashboard():
 
     if request.method == "POST":
         title = request.form.get("title", "").strip()
-        category = request.form.get("category", "Others").strip() or "Others"
+        category = normalize_category(request.form.get("category", "Others"))
         content = request.form.get("content", "").strip()
 
         if not title or not content:
@@ -115,11 +123,14 @@ def dashboard():
         return redirect(url_for("dashboard"))
 
     elif request.method == "GET":
-        if not session.get("user_email"):
-            current_user = db.session.get(User, session["user_id"])
-            if current_user:
-                session["user_email"] = current_user.email
-                session["user_name"] = current_user.name
+        current_user = db.session.get(User, session["user_id"])
+        if not current_user:
+            session.clear()
+            flash("Please sign in to access your dashboard.", "error")
+            return redirect(url_for("login"))
+
+        session["user_email"] = current_user.email
+        session["user_name"] = current_user.name
 
         all_notes = Note.query.filter_by(user_id=session["user_id"]).order_by(Note.created_at.desc()).all()
         active_notes = [note for note in all_notes if not note.is_archived]
@@ -139,17 +150,19 @@ def dashboard():
             user_notes = all_notes
 
         favorites_count = sum(1 for note in active_notes if note.is_favorite)
+        latest_note = active_notes[0] if active_notes else None
 
         return render_template(
             "dashboard.html",
             notes=user_notes,
+            latest_note=latest_note,
             category_counts=category_counts,
             total_notes=len(active_notes),
             notes_count=len(active_notes),
             favorites_count=favorites_count,
             hidden_count=len(hidden_notes),
             active_categories=len(category_counts),
-            categories_count=6,
+            categories_count=len(ALLOWED_CATEGORIES),
             selected_category=selected_category,
             active_view=active_view,
         )
@@ -163,7 +176,7 @@ def edit_note(note_id):
 
     note = Note.query.filter_by(id=note_id, user_id=session["user_id"]).first_or_404()
     title = request.form.get("title", "").strip()
-    category = request.form.get("category", "Others").strip() or "Others"
+    category = normalize_category(request.form.get("category", "Others"))
     content = request.form.get("content", "").strip()
 
     if not title or not content:
@@ -298,5 +311,30 @@ def logout():
     return redirect(url_for("login"))
 
 
+@app.errorhandler(404)
+def page_not_found(error):
+    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        return jsonify({"error": "Not found"}), 404
+    return render_template(
+        "error.html",
+        code=404,
+        title="Page not found",
+        message="The page or note you are looking for does not exist or may have been moved.",
+    ), 404
+
+
+@app.errorhandler(500)
+def internal_error(error):
+    db.session.rollback()
+    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        return jsonify({"error": "Internal server error"}), 500
+    return render_template(
+        "error.html",
+        code=500,
+        title="Something went wrong",
+        message="An unexpected error occurred on our end. Please try again shortly.",
+    ), 500
+
+
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=os.environ.get("FLASK_DEBUG", "1") == "1")

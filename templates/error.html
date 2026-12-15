@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ code }} — Noteify</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="{{ url_for('home') }}" class="brand" aria-label="Noteify home">
+        <span class="brand-badge" aria-hidden="true">N</span>
+        <span>Noteify</span>
+      </a>
+      <div class="auth-links">
+        {% if session.get('user_id') %}
+          <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Dashboard</a>
+        {% else %}
+          <a href="{{ url_for('home') }}" class="btn btn-secondary">Home</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main class="auth-main">
+    <section class="hero">
+      <div class="container hero-inner">
+        <span class="hero-tag">
+          <span class="hero-tag-dot" aria-hidden="true"></span>
+          Error {{ code }}
+        </span>
+        <h1>{{ title }}</h1>
+        <p class="hero-lead">{{ message }}</p>
+        <div class="hero-cta">
+          {% if session.get('user_id') %}
+            <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg">Back to Dashboard</a>
+          {% else %}
+            <a href="{{ url_for('home') }}" class="btn btn-primary btn-lg">Back to Home</a>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-brand">&copy; 2026 Noteify</p>
+    </div>
+  </footer>
+</body>
+</html>
