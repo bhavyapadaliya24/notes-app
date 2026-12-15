@@ -1,10 +1,232 @@
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, redirect, url_for, flash, session, jsonify
+from sqlalchemy import or_
+from werkzeug.security import generate_password_hash, check_password_hash
+from models import db, User, Note,Note
 
 app = Flask(__name__)
+
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///noteify.db"
+app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+app.config["SECRET_KEY"] = "dev-secret-key"
+
+db.init_app(app)
+
+with app.app_context():
+    db.create_all()
+
 
 @app.route("/")
 def home():
     return render_template("index.html")
+
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    if session.get("user_id"):
+        return redirect(url_for("dashboard"))
+
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+        confirm_password = request.form.get("confirm_password", "")
+
+        if not name or not email or not password:
+            flash("All fields are required.", "error")
+            return render_template("register.html")
+
+        if len(password) < 8:
+            flash("Password must be at least 8 characters.", "error")
+            return render_template("register.html")
+
+        if password != confirm_password:
+            flash("Passwords do not match.", "error")
+            return render_template("register.html")
+
+        if User.query.filter_by(name=name).first():
+            flash("Username is already taken.", "error")
+            return render_template("register.html")
+
+        if User.query.filter_by(email=email).first():
+            flash("Email is already registered.", "error")
+            return render_template("register.html")
+
+        new_user = User(name=name, email=email, password=generate_password_hash(password))
+        db.session.add(new_user)
+        db.session.commit()
+
+        flash("Account created successfully! Please sign in.", "success")
+        return redirect(url_for("login"))
+
+    return render_template("register.html")
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if session.get("user_id"):
+        return redirect(url_for("dashboard"))
+
+    if request.method == "POST":
+        identifier = request.form.get("identifier", "").strip()
+        password = request.form.get("password", "")
+
+        if not identifier or not password:
+            flash("Username or email and password are required.", "error")
+            return render_template("login.html")
+
+        user = User.query.filter(
+            or_(User.email == identifier.lower(), User.name == identifier)
+        ).first()
+
+        if not user or not check_password_hash(user.password, password):
+            flash("Invalid username/email or password.", "error")
+            return render_template("login.html")
+
+        session["user_id"] = user.id
+        session["user_name"] = user.name
+        session["user_email"] = user.email
+        flash(f"Welcome back, {user.name}!", "success")
+        return redirect(url_for("dashboard"))
+
+    return render_template("login.html")
+
+
+@app.route("/dashboard",methods=["POST","GET"])
+def dashboard():
+    if not session.get("user_id"):
+        flash("Please sign in to access your dashboard.", "error")
+        return redirect(url_for("login"))
+
+    if request.method == "POST":
+        title = request.form.get("title", "").strip()
+        category = request.form.get("category", "Others").strip() or "Others"
+        content = request.form.get("content", "").strip()
+
+        if not title or not content:
+            flash("Title and content are required.", "error")
+            return redirect(url_for("dashboard"))
+
+        new_note = Note(title=title, category=category, content=content, user_id=session["user_id"])
+        db.session.add(new_note)
+        db.session.commit()
+
+        flash("Note created successfully!", "success")
+        return redirect(url_for("dashboard"))
+
+    elif request.method == "GET":
+        all_notes = Note.query.filter_by(user_id=session["user_id"]).order_by(Note.created_at.desc()).all()
+        active_notes = [note for note in all_notes if not note.is_archived]
+        hidden_notes = [note for note in all_notes if note.is_archived]
+
+        category_counts = {}
+        for note in active_notes:
+            category_counts[note.category] = category_counts.get(note.category, 0) + 1
+
+        selected_category = request.args.get("category", "all").strip() or "all"
+        active_view = request.args.get("view", "dashboard").strip() or "dashboard"
+        if selected_category != "all":
+            filtered_active = [n for n in active_notes if n.category.lower() == selected_category.lower()]
+            user_notes = filtered_active + hidden_notes
+            active_view = "categories"
+        else:
+            user_notes = all_notes
+
+        favorites_count = sum(1 for note in active_notes if note.is_favorite)
+
+        return render_template(
+            "dashboard.html",
+            notes=user_notes,
+            category_counts=category_counts,
+            total_notes=len(active_notes),
+            notes_count=len(active_notes),
+            favorites_count=favorites_count,
+            hidden_count=len(hidden_notes),
+            active_categories=len(category_counts),
+            categories_count=6,
+            selected_category=selected_category,
+            active_view=active_view,
+        )
+
+
+@app.route("/notes/<int:note_id>/edit", methods=["POST"])
+def edit_note(note_id):
+    if not session.get("user_id"):
+        flash("Please sign in to continue.", "error")
+        return redirect(url_for("login"))
+
+    note = Note.query.filter_by(id=note_id, user_id=session["user_id"]).first_or_404()
+    title = request.form.get("title", "").strip()
+    category = request.form.get("category", "Others").strip() or "Others"
+    content = request.form.get("content", "").strip()
+
+    if not title or not content:
+        flash("Title and content are required.", "error")
+        return redirect(url_for("dashboard"))
+
+    note.title = title
+    note.category = category
+    note.content = content
+    db.session.commit()
+
+    flash("Note updated successfully!", "success")
+    return redirect(url_for("dashboard"))
+
+
+@app.route("/notes/<int:note_id>/archive", methods=["POST"])
+def toggle_archive(note_id):
+    if not session.get("user_id"):
+        flash("Please sign in to continue.", "error")
+        return redirect(url_for("login"))
+
+    note = Note.query.filter_by(id=note_id, user_id=session["user_id"]).first_or_404()
+    note.is_archived = not note.is_archived
+    db.session.commit()
+
+    if note.is_archived:
+        flash("Note hidden from view. You can restore it from Hidden.", "success")
+    else:
+        flash("Note restored to your notes!", "success")
+    return redirect(url_for("dashboard"))
+
+
+@app.route("/notes/<int:note_id>/delete", methods=["POST"])
+def delete_note(note_id):
+    if not session.get("user_id"):
+        flash("Please sign in to continue.", "error")
+        return redirect(url_for("login"))
+
+    note = Note.query.filter_by(id=note_id, user_id=session["user_id"]).first_or_404()
+    db.session.delete(note)
+    db.session.commit()
+
+    flash("Note deleted permanently.", "success")
+    return redirect(url_for("dashboard"))
+
+
+@app.route("/notes/<int:note_id>/favorite", methods=["POST"])
+def toggle_favorite(note_id):
+    if not session.get("user_id"):
+        if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+            return jsonify({"error": "Unauthorized"}), 401
+        return redirect(url_for("login"))
+
+    note = Note.query.filter_by(id=note_id, user_id=session["user_id"]).first_or_404()
+    note.is_favorite = not note.is_favorite
+    db.session.commit()
+
+    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        return jsonify({"is_favorite": note.is_favorite})
+
+    return redirect(url_for("dashboard"))
+
+
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    flash("You have been signed out.", "success")
+    return redirect(url_for("login"))
+
 
 if __name__ == "__main__":
     app.run(debug=True)

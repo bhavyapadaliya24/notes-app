@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account — Noteify</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="{{ url_for('home') }}" class="brand" aria-label="Noteify home">
+        <span class="brand-badge" aria-hidden="true">N</span>
+        <span>Noteify</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary">
+        <a href="{{ url_for('home') }}#features" class="nav-link">Features</a>
+        <a href="{{ url_for('home') }}#workflow" class="nav-link">How it works</a>
+      </nav>
+
+      <div class="auth-links">
+        <a href="{{ url_for('login') }}" class="nav-link">Login</a>
+        <a href="{{ url_for('register') }}" class="btn btn-primary" aria-current="page">Register</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="auth-main">
+    <section class="auth-section" aria-labelledby="register-title">
+      <div class="container">
+        <div class="auth-layout">
+          <!-- Text Alongside Form -->
+          <div class="auth-info">
+            <span class="auth-info-tag">Get Started</span>
+            <h2>A calmer space for <span class="text-accent">every thought.</span></h2>
+            <p class="auth-info-lead">
+              Create your personal Noteify account in seconds and keep your ideas, tasks, and reminders in one organized place.
+            </p>
+            <ul class="auth-points">
+              <li>
+                <span class="auth-point-dot" aria-hidden="true"></span>
+                <span>Capture ideas and notes in seconds</span>
+              </li>
+              <li>
+                <span class="auth-point-dot" aria-hidden="true"></span>
+                <span>Edit and organize everything effortlessly</span>
+              </li>
+              <li>
+                <span class="auth-point-dot" aria-hidden="true"></span>
+                <span>Simple, private personal workspace</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Register Form Card -->
+          <div class="auth-card">
+            <div class="auth-header">
+              <h1 id="register-title">Create your account</h1>
+              <p>Start capturing and organizing your notes in Noteify.</p>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                <div class="flash-list" role="status" aria-live="polite">
+                  {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('register') }}" class="auth-form">
+              <div class="form-group">
+                <label for="name">Username</label>
+                <input
+                  type="text"
+                  id="name"
+                  name="name"
+                  placeholder="Choose a username"
+                  autocomplete="username"
+                  value="{{ request.form.get('name', '') }}"
+                  required
+                >
+              </div>
+
+              <div class="form-group">
+                <label for="email">Email</label>
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  placeholder="you@example.com"
+                  autocomplete="email"
+                  value="{{ request.form.get('email', '') }}"
+                  required
+                >
+              </div>
+
+              <div class="form-group">
+                <label for="password">Password</label>
+                <input
+                  type="password"
+                  id="password"
+                  name="password"
+                  placeholder="At least 8 characters"
+                  autocomplete="new-password"
+                  minlength="8"
+                  required
+                >
+              </div>
+
+              <div class="form-group">
+                <label for="confirm_password">Confirm password</label>
+                <input
+                  type="password"
+                  id="confirm_password"
+                  name="confirm_password"
+                  placeholder="Re-enter password"
+                  autocomplete="new-password"
+                  minlength="8"
+                  required
+                >
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-lg btn-full">Create account</button>
+            </form>
+
+            <p class="auth-switch">
+              Already have an account? <a href="{{ url_for('login') }}" class="inline-link">Sign in</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-brand">&copy; 2026 Noteify</p>
+      <nav class="footer-nav" aria-label="Footer">
+        <a href="{{ url_for('home') }}">Home</a>
+        <a href="{{ url_for('home') }}#features">Features</a>
+        <a href="{{ url_for('login') }}">Login</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Noteify</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+</head>
+<body>
+  <div class="dash-shell" id="dashShell">
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Dashboard navigation">
+      <div class="sidebar-top">
+        <a href="{{ url_for('home') }}" class="brand" aria-label="Noteify home">
+          <span class="brand-badge" aria-hidden="true">N</span>
+          <span class="brand-text">Noteify</span>
+        </a>
+        <button type="button" class="icon-btn icon-btn-ghost sidebar-close-btn" id="sidebarCloseBtn" aria-label="Close sidebar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="{{ url_for('dashboard') }}" class="nav-item {{ 'active' if active_view == 'dashboard' else '' }}" data-section="Dashboard">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="9" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="5" rx="1"></rect>
+            <rect x="14" y="12" width="7" height="9" rx="1"></rect>
+            <rect x="3" y="16" width="7" height="5" rx="1"></rect>
+          </svg>
+          <span class="nav-label">Dashboard</span>
+        </a>
+
+        <a href="{{ url_for('dashboard', view='all') }}" class="nav-item {{ 'active' if active_view == 'all' else '' }}" data-section="All Notes">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+          <span class="nav-label">All Notes</span>
+          <span class="nav-badge">{{ total_notes }}</span>
+        </a>
+
+        <a href="{{ url_for('dashboard', view='favorites') }}" class="nav-item {{ 'active' if active_view == 'favorites' else '' }}" data-section="Favorites">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+          <span class="nav-label">Favorites</span>
+          <span class="nav-badge" id="navFavBadge">{{ favorites_count }}</span>
+        </a>
+
+        <a href="{{ url_for('dashboard', view='categories') }}" class="nav-item {{ 'active' if active_view == 'categories' else '' }}" data-section="Categories">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+            <line x1="7" y1="7" x2="7.01" y2="7"></line>
+          </svg>
+          <span class="nav-label">Categories</span>
+          <span class="nav-badge">{{ categories_count }}</span>
+        </a>
+
+        <a href="{{ url_for('dashboard', view='hidden') }}" class="nav-item {{ 'active' if active_view == 'hidden' else '' }}" data-section="Hidden">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+            <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+            <line x1="1" y1="1" x2="23" y2="23"></line>
+          </svg>
+          <span class="nav-label">Hidden</span>
+          <span class="nav-badge" id="navHiddenBadge">{{ hidden_count }}</span>
+        </a>
+      </nav>
+
+      <!-- User Profile & Logout -->
+      <div class="sidebar-footer">
+        <div class="user-card">
+          <div class="avatar" aria-hidden="true">{{ (session.get('user_name', 'U')[:2])|upper }}</div>
+          <div class="user-meta">
+            <div class="user-name">{{ session.get('user_name', 'User') }}</div>
+            <div class="user-email">{{ session.get('user_email', '') }}</div>
+          </div>
+        </div>
+        <a href="{{ url_for('logout') }}" class="logout-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+          <span class="nav-label">Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-btn" id="sidebarToggleBtn" aria-label="Toggle sidebar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <h1 class="page-title" id="pageTitle">Dashboard</h1>
+        </div>
+
+        <div class="topbar-search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="search" id="searchInput" placeholder="Search your notes..." aria-label="Search your notes">
+        </div>
+
+        <div class="topbar-actions">
+          <div class="notif-wrap">
+            <button type="button" class="icon-btn" id="notifBtn" aria-label="Notifications" aria-expanded="false">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+              </svg>
+              <span class="notif-dot" aria-hidden="true"></span>
+            </button>
+            <div class="notif-popover" id="notifPopover" hidden>
+              <div class="notif-header">
+                <span>Notifications</span>
+                <button type="button" class="link-btn notif-clear" id="markReadBtn">Mark all read</button>
+              </div>
+              <div class="notif-list" id="notifList">
+                <div class="notif-item">You have <strong>{{ total_notes }}</strong> active {{ 'note' if total_notes == 1 else 'notes' }}.</div>
+                {% if favorites_count > 0 %}
+                  <div class="notif-item"><strong>{{ favorites_count }}</strong> starred {{ 'note' if favorites_count == 1 else 'notes' }} in Favorites.</div>
+                {% endif %}
+                {% if hidden_count > 0 %}
+                  <div class="notif-item"><strong>{{ hidden_count }}</strong> {{ 'note' if hidden_count == 1 else 'notes' }} stored in Hidden.</div>
+                {% endif %}
+                {% if notes %}
+                  <div class="notif-item">Latest: <strong>{{ notes[0].title }}</strong></div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary" id="openCreateModalBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>New Note</span>
+          </button>
+
+          <div class="avatar avatar-sm" title="{{ session.get('user_name', 'User') }}" aria-hidden="true">{{ (session.get('user_name', 'U')[:2])|upper }}</div>
+        </div>
+      </header>
+
+      <main class="content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="flash-list" role="status" aria-live="polite">
+              {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <!-- Welcome Header (Dashboard Overview) -->
+        <section class="welcome-bar" id="welcomeSection" aria-label="Welcome">
+          <div>
+            <h2 class="welcome-title">Welcome back, {{ session.get('user_name', 'User') }}</h2>
+            <p class="welcome-subtitle">Capture, filter, and organize your personal notes in one place.</p>
+          </div>
+          <div class="quick-actions">
+            <button type="button" class="btn btn-primary" id="quickCreateBtn">Create New Note</button>
+            <button type="button" class="btn btn-secondary" id="quickAllBtn">All Notes</button>
+            <button type="button" class="btn btn-secondary" id="quickFavBtn">Favorites</button>
+          </div>
+        </section>
+
+        <!-- Stats Cards (Dashboard Overview) -->
+        <section class="stats-grid" id="statsSection" aria-label="Note statistics">
+          <article class="stat-card">
+            <div class="stat-top">
+              <span class="stat-label">Total Notes</span>
+              <span class="stat-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                </svg>
+              </span>
+            </div>
+            <div class="stat-value" id="statTotal">{{ total_notes }}</div>
+            <div class="stat-trend positive">Saved in workspace</div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-top">
+              <span class="stat-label">Categories</span>
+              <span class="stat-icon stat-icon-blue" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+                  <line x1="7" y1="7" x2="7.01" y2="7"></line>
+                </svg>
+              </span>
+            </div>
+            <div class="stat-value">{{ categories_count }}</div>
+            <div class="stat-trend">{{ active_categories }} active with notes</div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-top">
+              <span class="stat-label">Favorites</span>
+              <span class="stat-icon stat-icon-amber" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                </svg>
+              </span>
+            </div>
+            <div class="stat-value" id="statFavorites">{{ favorites_count }}</div>
+            <div class="stat-trend">Starred notes</div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-top">
+              <span class="stat-label">Latest Note</span>
+              <span class="stat-icon stat-icon-muted" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+              </span>
+            </div>
+            <div class="stat-value stat-value-sm">{{ notes[0].created_at.strftime('%b %d') if notes else '—' }}</div>
+            <div class="stat-trend">{{ notes[0].category if notes else 'No notes yet' }}</div>
+          </article>
+        </section>
+
+        <!-- Sub-view Header (shown for All Notes / Favorites / Categories) -->
+        <section class="view-header" id="subViewHeader" hidden>
+          <div>
+            <h2 id="subViewTitle">All Notes</h2>
+            <p id="subViewSubtitle">Browse and filter every note in your workspace.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="subViewCreateBtn">Create New Note</button>
+        </section>
+        <section class="section-block" id="categoriesSection" aria-labelledby="categoriesHeading">
+          <div class="section-head">
+            <h3 id="categoriesHeading">Categories</h3>
+            <button type="button" class="link-btn" id="resetFilterBtn">Show all</button>
+          </div>
+          <div class="categories-row">
+            <button type="button" class="category-chip active" data-category="all">
+              <span class="cat-dot cat-all"></span>
+              <span>All</span>
+              <span class="cat-count">{{ total_notes }}</span>
+            </button>
+            <button type="button" class="category-chip" data-category="Work">
+              <span class="cat-dot cat-work"></span>
+              <span>Work</span>
+              <span class="cat-count">{{ category_counts.get('Work', 0) }}</span>
+            </button>
+            <button type="button" class="category-chip" data-category="Personal">
+              <span class="cat-dot cat-personal"></span>
+              <span>Personal</span>
+              <span class="cat-count">{{ category_counts.get('Personal', 0) }}</span>
+            </button>
+            <button type="button" class="category-chip" data-category="Education">
+              <span class="cat-dot cat-education"></span>
+              <span>Education</span>
+              <span class="cat-count">{{ category_counts.get('Education', 0) }}</span>
+            </button>
+            <button type="button" class="category-chip" data-category="Ideas">
+              <span class="cat-dot cat-ideas"></span>
+              <span>Ideas</span>
+              <span class="cat-count">{{ category_counts.get('Ideas', 0) }}</span>
+            </button>
+            <button type="button" class="category-chip" data-category="Reading">
+              <span class="cat-dot cat-reading"></span>
+              <span>Reading</span>
+              <span class="cat-count">{{ category_counts.get('Reading', 0) }}</span>
+            </button>
+            <button type="button" class="category-chip" data-category="Others">
+              <span class="cat-dot cat-others"></span>
+              <span>Others</span>
+              <span class="cat-count">{{ category_counts.get('Others', 0) }}</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Notes Grid -->
+        <section class="section-block" aria-labelledby="recentNotesHeading">
+          <div class="section-head">
+            <h3 id="recentNotesHeading">Your Notes</h3>
+            <a href="#all-notes" class="link-btn" id="viewAllNotesLink">View All &rarr;</a>
+          </div>
+
+          <div class="notes-grid" id="notesGrid">
+            {% for note in notes %}
+              <article
+                class="note-card"
+                data-note-id="{{ note.id }}"
+                data-title="{{ note.title }}"
+                data-category="{{ note.category }}"
+                data-content="{{ note.content }}"
+                data-favorite="{{ 'true' if note.is_favorite else 'false' }}"
+                data-archived="{{ 'true' if note.is_archived else 'false' }}"
+                {% if note.is_archived %}hidden{% endif %}
+              >
+                <div class="note-card-top">
+                  <span class="note-badge badge-{{ note.category|lower }}">{{ note.category }}</span>
+                  <div class="note-actions">
+                    <button type="button" class="fav-btn {{ 'is-favorite' if note.is_favorite else '' }}" aria-label="Toggle favorite" aria-pressed="{{ 'true' if note.is_favorite else 'false' }}">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="{{ 'currentColor' if note.is_favorite else 'none' }}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                      </svg>
+                    </button>
+                    <div class="menu-wrap">
+                      <button type="button" class="icon-btn menu-trigger" aria-label="Note actions" aria-expanded="false">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <circle cx="12" cy="12" r="1"></circle>
+                          <circle cx="12" cy="5" r="1"></circle>
+                          <circle cx="12" cy="19" r="1"></circle>
+                        </svg>
+                      </button>
+                      <div class="note-menu" hidden>
+                        <button type="button" class="menu-item menu-edit">Edit note</button>
+                        <button type="button" class="menu-item menu-fav">Toggle favorite</button>
+                        <form method="POST" action="{{ url_for('toggle_archive', note_id=note.id) }}">
+                          <button type="submit" class="menu-item">{{ 'Restore note' if note.is_archived else 'Hide from view' }}</button>
+                        </form>
+                        <button type="button" class="menu-item menu-delete">Delete</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <h4 class="note-title">{{ note.title }}</h4>
+                <p class="note-preview">{{ note.content[:120] }}{% if note.content|length > 120 %}...{% endif %}</p>
+                <div class="note-footer">{{ note.created_at.strftime("%b %d, %Y · %I:%M %p") }}</div>
+              </article>
+            {% endfor %}
+          </div>
+
+          <div class="empty-state" id="emptyState" {% if total_notes > 0 %}hidden{% endif %}>
+            No notes found. Click <strong>Create New Note</strong> to add one, or clear your search/filter.
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Create Note Modal -->
+  <div class="modal-backdrop" id="createModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal-card">
+        <div class="modal-header">
+        <h3 id="modalTitle">Create New Note</h3>
+        <button type="button" class="icon-btn icon-btn-ghost" id="closeModalBtn" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form method="POST" action="{{ url_for('dashboard') }}" class="modal-form" id="createNoteForm">
+        <div class="form-group">
+          <label for="noteTitle">Title</label>
+          <input type="text" id="noteTitle" name="title" placeholder="Give your note a title..." required>
+        </div>
+
+        <div class="form-group">
+          <label for="noteCategory">Category</label>
+          <select id="noteCategory" name="category">
+            <option value="Work">Work</option>
+            <option value="Personal">Personal</option>
+            <option value="Education">Education</option>
+            <option value="Ideas">Ideas</option>
+            <option value="Reading">Reading</option>
+            <option value="Others">Others</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="noteContent">Content</label>
+          <textarea id="noteContent" name="content" rows="5" placeholder="Write your note here..." required></textarea>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="cancelModalBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Note</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal-backdrop" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle" hidden>
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <h3 id="deleteModalTitle">Delete Note</h3>
+        <button type="button" class="icon-btn icon-btn-ghost" id="closeDeleteModalBtn" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <p class="modal-message">
+        Are you sure you want to permanently delete <strong id="deleteNoteName">this note</strong>? This action cannot be undone.
+      </p>
+
+      <form method="POST" action="" id="deleteNoteForm" class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="cancelDeleteBtn">Cancel</button>
+        <button type="submit" class="btn btn-danger">Delete Note</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+</body>
+</html>
