@@ -37,11 +37,27 @@ document.addEventListener("DOMContentLoaded", () => {
   const welcomeSection = document.getElementById("welcomeSection");
   const statsSection = document.getElementById("statsSection");
   const categoriesSection = document.getElementById("categoriesSection");
+  const notesSection = document.getElementById("notesSection");
+  const settingsSection = document.getElementById("settingsSection");
   const subViewHeader = document.getElementById("subViewHeader");
   const subViewTitle = document.getElementById("subViewTitle");
   const subViewSubtitle = document.getElementById("subViewSubtitle");
   const subViewCreateBtn = document.getElementById("subViewCreateBtn");
   const recentNotesHeading = document.getElementById("recentNotesHeading");
+  const openSettingsUserBtn = document.getElementById("openSettingsUserBtn");
+
+  const viewModal = document.getElementById("viewModal");
+  const viewNoteCategory = document.getElementById("viewNoteCategory");
+  const viewNoteDate = document.getElementById("viewNoteDate");
+  const viewNoteTitle = document.getElementById("viewNoteTitle");
+  const viewNoteContent = document.getElementById("viewNoteContent");
+  const viewFavBtn = document.getElementById("viewFavBtn");
+  const viewFavText = document.getElementById("viewFavText");
+  const viewEditBtn = document.getElementById("viewEditBtn");
+  const closeViewModalBtn = document.getElementById("closeViewModalBtn");
+  const closeViewBtn = document.getElementById("closeViewBtn");
+
+  let activeReadCard = null;
 
   let activeCategory = "all";
   let onlyFavorites = false;
@@ -75,7 +91,10 @@ document.addEventListener("DOMContentLoaded", () => {
       welcomeSection.hidden = false;
       statsSection.hidden = false;
       categoriesSection.hidden = false;
+      notesSection.hidden = false;
+      settingsSection.hidden = true;
       subViewHeader.hidden = true;
+      subViewCreateBtn.hidden = false;
       viewAllNotesLink.hidden = false;
       recentNotesHeading.textContent = "Recent Notes";
       onlyFavorites = false;
@@ -85,7 +104,10 @@ document.addEventListener("DOMContentLoaded", () => {
       welcomeSection.hidden = true;
       statsSection.hidden = true;
       categoriesSection.hidden = false;
+      notesSection.hidden = false;
+      settingsSection.hidden = true;
       subViewHeader.hidden = false;
+      subViewCreateBtn.hidden = false;
       subViewTitle.textContent = "All Notes";
       subViewSubtitle.textContent = "Browse, search, and filter every note in your workspace.";
       viewAllNotesLink.hidden = true;
@@ -97,7 +119,10 @@ document.addEventListener("DOMContentLoaded", () => {
       welcomeSection.hidden = true;
       statsSection.hidden = true;
       categoriesSection.hidden = true;
+      notesSection.hidden = false;
+      settingsSection.hidden = true;
       subViewHeader.hidden = false;
+      subViewCreateBtn.hidden = false;
       subViewTitle.textContent = "Favorites";
       subViewSubtitle.textContent = "Your starred notes for quick access.";
       viewAllNotesLink.hidden = true;
@@ -109,7 +134,10 @@ document.addEventListener("DOMContentLoaded", () => {
       welcomeSection.hidden = true;
       statsSection.hidden = true;
       categoriesSection.hidden = false;
+      notesSection.hidden = false;
+      settingsSection.hidden = true;
       subViewHeader.hidden = false;
+      subViewCreateBtn.hidden = false;
       subViewTitle.textContent = "Categories";
       subViewSubtitle.textContent = "Select a topic below to filter your notes.";
       viewAllNotesLink.hidden = true;
@@ -121,7 +149,10 @@ document.addEventListener("DOMContentLoaded", () => {
       welcomeSection.hidden = true;
       statsSection.hidden = true;
       categoriesSection.hidden = true;
+      notesSection.hidden = false;
+      settingsSection.hidden = true;
       subViewHeader.hidden = false;
+      subViewCreateBtn.hidden = false;
       subViewTitle.textContent = "Hidden Notes";
       subViewSubtitle.textContent = "Notes you hid from view. Restore them anytime.";
       viewAllNotesLink.hidden = true;
@@ -129,6 +160,16 @@ document.addEventListener("DOMContentLoaded", () => {
       onlyFavorites = false;
       showHidden = true;
       filterNotes();
+    } else if (section === "Settings") {
+      welcomeSection.hidden = true;
+      statsSection.hidden = true;
+      categoriesSection.hidden = true;
+      notesSection.hidden = true;
+      settingsSection.hidden = false;
+      subViewHeader.hidden = false;
+      subViewCreateBtn.hidden = true;
+      subViewTitle.textContent = "Account Settings";
+      subViewSubtitle.textContent = "Manage your profile username and account password.";
     }
 
     closeMobileSidebar();
@@ -264,7 +305,7 @@ document.addEventListener("DOMContentLoaded", () => {
       svg.setAttribute("fill", nextFav ? "currentColor" : "none");
 
       const favCount = String(
-        notesGrid.querySelectorAll('.note-card[data-favorite="true"]').length
+        notesGrid.querySelectorAll('.note-card[data-favorite="true"][data-archived="false"]').length
       );
       const statFavEl = document.getElementById("statFavorites");
       if (statFavEl) statFavEl.textContent = favCount;
@@ -296,6 +337,13 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
+    const menuRead = e.target.closest(".menu-read");
+    if (menuRead) {
+      openViewModal(menuRead.closest(".note-card"));
+      closeAllMenus();
+      return;
+    }
+
     const menuEdit = e.target.closest(".menu-edit");
     if (menuEdit) {
       openEditModal(menuEdit.closest(".note-card"));
@@ -314,6 +362,19 @@ document.addEventListener("DOMContentLoaded", () => {
     if (menuFav) {
       toggleFavorite(menuFav.closest(".note-card"));
       closeAllMenus();
+      return;
+    }
+
+    const card = e.target.closest(".note-card");
+    if (card && !e.target.closest(".note-actions")) {
+      closeAllMenus();
+      openViewModal(card);
+    }
+  });
+
+  notesGrid.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && e.target.classList.contains("note-card")) {
+      openViewModal(e.target);
     }
   });
 
@@ -357,6 +418,73 @@ document.addEventListener("DOMContentLoaded", () => {
     createModal.hidden = true;
     createNoteForm.reset();
   }
+
+  function syncViewFavButton(isFav) {
+    if (!viewFavBtn) return;
+    viewFavBtn.classList.toggle("is-favorite", isFav);
+    const svg = viewFavBtn.querySelector("svg");
+    if (svg) svg.setAttribute("fill", isFav ? "currentColor" : "none");
+    if (viewFavText) viewFavText.textContent = isFav ? "Favorited" : "Favorite";
+  }
+
+  function openViewModal(card) {
+    if (!card || !viewModal) return;
+    activeReadCard = card;
+
+    const category = card.dataset.category || "Others";
+    viewNoteCategory.textContent = category;
+    viewNoteCategory.className = `note-badge badge-${category.toLowerCase()}`;
+    viewNoteDate.textContent = card.dataset.created || "";
+    viewNoteTitle.textContent = card.dataset.title || "";
+    viewNoteContent.textContent = card.dataset.content || "";
+    syncViewFavButton(card.dataset.favorite === "true");
+
+    viewModal.hidden = false;
+    closeViewBtn.focus();
+  }
+
+  function closeViewModal() {
+    if (viewModal) viewModal.hidden = true;
+    activeReadCard = null;
+  }
+
+  if (closeViewModalBtn) closeViewModalBtn.addEventListener("click", closeViewModal);
+  if (closeViewBtn) closeViewBtn.addEventListener("click", closeViewModal);
+  if (viewModal) {
+    viewModal.addEventListener("click", (e) => {
+      if (e.target === viewModal) closeViewModal();
+    });
+  }
+
+  if (viewEditBtn) {
+    viewEditBtn.addEventListener("click", () => {
+      const card = activeReadCard;
+      closeViewModal();
+      if (card) openEditModal(card);
+    });
+  }
+
+  if (viewFavBtn) {
+    viewFavBtn.addEventListener("click", async () => {
+      if (!activeReadCard) return;
+      await toggleFavorite(activeReadCard);
+      syncViewFavButton(activeReadCard.dataset.favorite === "true");
+    });
+  }
+
+  if (openSettingsUserBtn) {
+    openSettingsUserBtn.addEventListener("click", () => {
+      const settingsNav = document.querySelector('.nav-item[data-section="Settings"]');
+      if (settingsNav) setActiveNav(settingsNav);
+    });
+  }
+
+  document.querySelectorAll(".alert-close").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const alertEl = btn.closest(".alert");
+      if (alertEl) alertEl.remove();
+    });
+  });
 
   function openDeleteModal(card) {
     const noteId = card.dataset.noteId;
@@ -403,6 +531,7 @@ document.addEventListener("DOMContentLoaded", () => {
       notifPopover.hidden = true;
       notifBtn.setAttribute("aria-expanded", "false");
       if (!createModal.hidden) closeModal();
+      if (viewModal && !viewModal.hidden) closeViewModal();
       if (deleteModal && !deleteModal.hidden) closeDeleteModal();
     }
   });

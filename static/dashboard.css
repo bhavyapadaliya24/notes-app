@@ -218,6 +218,22 @@ textarea:focus-visible {
   padding: 6px 8px;
 }
 
+.user-card-btn {
+  width: 100%;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.user-card-btn:hover {
+  background-color: var(--surface-2);
+  border-color: var(--border);
+}
+
 .avatar {
   width: 36px;
   height: 36px;
@@ -766,6 +782,7 @@ textarea:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  cursor: pointer;
   transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
@@ -883,10 +900,24 @@ textarea:focus-visible {
 }
 
 .note-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   font-size: 0.78rem;
   color: var(--muted);
-  padding-top: 8px;
+  padding-top: 10px;
   border-top: 1px solid var(--border);
+}
+
+.note-read-cue {
+  color: var(--accent);
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.note-card:hover .note-read-cue {
+  opacity: 1;
 }
 
 .empty-state {
@@ -922,12 +953,70 @@ textarea:focus-visible {
 .modal-card {
   width: 100%;
   max-width: 480px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
   background-color: var(--surface);
   border: 1px solid var(--border);
   border-top: 2px solid var(--accent);
   border-radius: 14px;
   padding: 24px;
   box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
+}
+
+.modal-card-lg {
+  max-width: 640px;
+}
+
+.view-meta-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.view-date {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.view-title {
+  font-size: 1.4rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  margin-bottom: 14px;
+  line-height: 1.25;
+}
+
+.view-content {
+  font-size: 0.96875rem;
+  color: #D1D5DB;
+  line-height: 1.72;
+  white-space: pre-wrap;
+  word-break: break-word;
+  padding: 16px;
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  max-height: 46vh;
+  overflow-y: auto;
+  margin-bottom: 18px;
+}
+
+.view-actions {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.view-actions-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#viewFavBtn.is-favorite {
+  color: var(--amber);
+  border-color: rgba(251, 191, 36, 0.35);
+  background-color: rgba(251, 191, 36, 0.1);
 }
 
 .modal-card-sm {
@@ -979,12 +1068,74 @@ textarea:focus-visible {
 .form-group select,
 .form-group textarea {
   width: 100%;
+  min-height: 44px;
   padding: 10px 12px;
   background-color: var(--bg);
   border: 1px solid var(--border);
   border-radius: 9px;
   color: var(--text);
   font-size: 0.9375rem;
+}
+
+.form-group input:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.field-hint {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+/* ==========================================================================
+   Settings View
+   ========================================================================== */
+
+.settings-section {
+  width: 100%;
+}
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.settings-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+}
+
+.settings-card-head {
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.settings-card-head h3 {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.settings-card-head p {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.settings-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 4px;
 }
 
 .form-group input:focus,
@@ -1111,6 +1262,30 @@ textarea:focus-visible {
   #openCreateModalBtn span {
     display: none;
   }
+
+  .settings-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .settings-actions .btn,
+  .view-actions,
+  .view-actions-right {
+    width: 100%;
+  }
+
+  .view-actions-right .btn {
+    flex: 1;
+  }
+
+  .modal-card {
+    padding: 20px 16px;
+  }
+}
+
+@media (max-width: 860px) {
+  .settings-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 420px) {
@@ -1127,6 +1302,10 @@ textarea:focus-visible {
 }
 
 .alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   padding: 12px 16px;
   border-radius: 10px;
   font-size: 0.9rem;
@@ -1134,6 +1313,21 @@ textarea:focus-visible {
   border: 1px solid var(--border);
   background-color: var(--surface);
   color: var(--text);
+}
+
+.alert-close {
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.75;
+  padding: 0 4px;
+}
+
+.alert-close:hover {
+  opacity: 1;
 }
 
 .alert-error,

@@ -220,6 +220,69 @@ def toggle_favorite(note_id):
     return redirect(url_for("dashboard"))
 
 
+@app.route("/settings/profile", methods=["POST"])
+def update_profile():
+    if not session.get("user_id"):
+        flash("Please sign in to continue.", "error")
+        return redirect(url_for("login"))
+
+    name = request.form.get("name", "").strip()
+    if not name:
+        flash("Username cannot be empty.", "error")
+        return redirect(url_for("dashboard", view="settings"))
+
+    existing = User.query.filter(User.name == name, User.id != session["user_id"]).first()
+    if existing:
+        flash("That username is already taken.", "error")
+        return redirect(url_for("dashboard", view="settings"))
+
+    user = db.session.get(User, session["user_id"])
+    if not user:
+        session.clear()
+        return redirect(url_for("login"))
+
+    user.name = name
+    db.session.commit()
+    session["user_name"] = user.name
+
+    flash("Profile updated successfully!", "success")
+    return redirect(url_for("dashboard", view="settings"))
+
+
+@app.route("/settings/password", methods=["POST"])
+def change_password():
+    if not session.get("user_id"):
+        flash("Please sign in to continue.", "error")
+        return redirect(url_for("login"))
+
+    current_password = request.form.get("current_password", "")
+    new_password = request.form.get("new_password", "")
+    confirm_password = request.form.get("confirm_password", "")
+
+    if not current_password or not new_password or not confirm_password:
+        flash("All password fields are required.", "error")
+        return redirect(url_for("dashboard", view="settings"))
+
+    user = db.session.get(User, session["user_id"])
+    if not user or not check_password_hash(user.password, current_password):
+        flash("Current password is incorrect.", "error")
+        return redirect(url_for("dashboard", view="settings"))
+
+    if len(new_password) < 8:
+        flash("New password must be at least 8 characters.", "error")
+        return redirect(url_for("dashboard", view="settings"))
+
+    if new_password != confirm_password:
+        flash("New passwords do not match.", "error")
+        return redirect(url_for("dashboard", view="settings"))
+
+    user.password = generate_password_hash(new_password)
+    db.session.commit()
+
+    flash("Password updated successfully!", "success")
+    return redirect(url_for("dashboard", view="settings"))
+
+
 
 @app.route("/logout")
 def logout():
