@@ -899,7 +899,8 @@ textarea:focus-visible {
   gap: 4px;
 }
 
-.fav-btn {
+.fav-btn,
+.copy-btn {
   width: 34px;
   height: 34px;
   border-radius: 9px;
@@ -911,6 +912,17 @@ textarea:focus-visible {
   justify-content: center;
   cursor: pointer;
   transition: color 0.15s ease, background-color 0.15s ease, transform 0.15s var(--ease);
+}
+
+.copy-btn:hover {
+  background-color: var(--surface-tint);
+  color: var(--ink);
+  transform: scale(1.08);
+}
+
+.copy-btn.is-copied {
+  background-color: #EAF7EE;
+  color: #1F5935;
 }
 
 .fav-btn:hover {
@@ -1128,10 +1140,17 @@ textarea:focus-visible {
   flex-wrap: wrap;
 }
 
+.view-actions-left,
 .view-actions-right {
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+#viewCopyBtn.is-copied {
+  background-color: #EAF7EE;
+  border-color: #4D9668;
+  color: #1F5935;
 }
 
 #viewFavBtn.is-favorite {
@@ -1409,10 +1428,12 @@ textarea:focus-visible {
 
   .settings-actions .btn,
   .view-actions,
+  .view-actions-left,
   .view-actions-right {
     width: 100%;
   }
 
+  .view-actions-left .btn,
   .view-actions-right .btn {
     flex: 1;
   }

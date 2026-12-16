@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dashboard — Noteify</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css', v=5) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css', v=6) }}">
 </head>
 <body>
   <div class="dash-shell" id="dashShell">
@@ -327,6 +327,12 @@
                 <div class="note-card-top">
                   <span class="note-badge badge-{{ note.category|lower }}">{{ note.category }}</span>
                   <div class="note-actions">
+                    <button type="button" class="copy-btn" title="Copy note text" aria-label="Copy note text">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                      </svg>
+                    </button>
                     <button type="button" class="fav-btn {{ 'is-favorite' if note.is_favorite else '' }}" aria-label="Toggle favorite" aria-pressed="{{ 'true' if note.is_favorite else 'false' }}">
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="{{ 'currentColor' if note.is_favorite else 'none' }}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
@@ -342,6 +348,7 @@
                       </button>
                       <div class="note-menu" hidden>
                         <button type="button" class="menu-item menu-read">Read note</button>
+                        <button type="button" class="menu-item menu-copy">Copy text</button>
                         <button type="button" class="menu-item menu-edit">Edit note</button>
                         <button type="button" class="menu-item menu-fav">Toggle favorite</button>
                         <form method="POST" action="{{ url_for('toggle_archive', note_id=note.id) }}">
@@ -478,12 +485,21 @@
       <div class="view-content" id="viewNoteContent"></div>
 
       <div class="modal-actions view-actions">
-        <button type="button" class="btn btn-secondary" id="viewFavBtn">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-          </svg>
-          <span id="viewFavText">Favorite</span>
-        </button>
+        <div class="view-actions-left">
+          <button type="button" class="btn btn-secondary" id="viewFavBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+            <span id="viewFavText">Favorite</span>
+          </button>
+          <button type="button" class="btn btn-secondary" id="viewCopyBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span id="viewCopyText">Copy Text</span>
+          </button>
+        </div>
         <div class="view-actions-right">
           <button type="button" class="btn btn-secondary" id="closeViewBtn">Close</button>
           <button type="button" class="btn btn-primary" id="viewEditBtn">Edit Note</button>
@@ -560,6 +576,6 @@
     </div>
   </div>
 
-  <script src="{{ url_for('static', filename='dashboard.js', v=5) }}"></script>
+  <script src="{{ url_for('static', filename='dashboard.js', v=6) }}"></script>
 </body>
 </html>

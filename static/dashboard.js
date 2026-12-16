@@ -53,6 +53,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const viewNoteContent = document.getElementById("viewNoteContent");
   const viewFavBtn = document.getElementById("viewFavBtn");
   const viewFavText = document.getElementById("viewFavText");
+  const viewCopyBtn = document.getElementById("viewCopyBtn");
+  const viewCopyText = document.getElementById("viewCopyText");
   const viewEditBtn = document.getElementById("viewEditBtn");
   const closeViewModalBtn = document.getElementById("closeViewModalBtn");
   const closeViewBtn = document.getElementById("closeViewBtn");
@@ -344,7 +346,67 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  const COPY_ICON_SVG = `
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+    </svg>
+  `;
+
+  const CHECK_ICON_SVG = `
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12"></polyline>
+    </svg>
+  `;
+
+  async function copyTextToClipboard(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+    const helper = document.createElement("textarea");
+    helper.value = text;
+    helper.setAttribute("readonly", "");
+    helper.style.position = "fixed";
+    helper.style.opacity = "0";
+    document.body.appendChild(helper);
+    helper.select();
+    document.execCommand("copy");
+    document.body.removeChild(helper);
+  }
+
+  async function handleCopyCard(card, triggerBtn) {
+    const content = card ? card.dataset.content || "" : "";
+    if (!content) return;
+
+    try {
+      await copyTextToClipboard(content);
+      const copyBtn = triggerBtn && triggerBtn.classList.contains("copy-btn")
+        ? triggerBtn
+        : card.querySelector(".copy-btn");
+
+      if (copyBtn) {
+        copyBtn.classList.add("is-copied");
+        copyBtn.innerHTML = CHECK_ICON_SVG;
+        copyBtn.setAttribute("title", "Copied!");
+        setTimeout(() => {
+          copyBtn.classList.remove("is-copied");
+          copyBtn.innerHTML = COPY_ICON_SVG;
+          copyBtn.setAttribute("title", "Copy note text");
+        }, 1600);
+      }
+    } catch (err) {
+      console.error("Failed to copy note text:", err);
+    }
+  }
+
   notesGrid.addEventListener("click", (e) => {
+    const copyBtn = e.target.closest(".copy-btn");
+    if (copyBtn) {
+      handleCopyCard(copyBtn.closest(".note-card"), copyBtn);
+      return;
+    }
+
     const favBtn = e.target.closest(".fav-btn");
     if (favBtn) {
       toggleFavorite(favBtn.closest(".note-card"));
@@ -365,6 +427,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const menuRead = e.target.closest(".menu-read");
     if (menuRead) {
       openViewModal(menuRead.closest(".note-card"));
+      closeAllMenus();
+      return;
+    }
+
+    const menuCopy = e.target.closest(".menu-copy");
+    if (menuCopy) {
+      handleCopyCard(menuCopy.closest(".note-card"));
       closeAllMenus();
       return;
     }
@@ -494,6 +563,25 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!activeReadCard) return;
       await toggleFavorite(activeReadCard);
       syncViewFavButton(activeReadCard.dataset.favorite === "true");
+    });
+  }
+
+  if (viewCopyBtn) {
+    viewCopyBtn.addEventListener("click", async () => {
+      if (!activeReadCard) return;
+      const content = activeReadCard.dataset.content || "";
+      if (!content) return;
+      try {
+        await copyTextToClipboard(content);
+        viewCopyBtn.classList.add("is-copied");
+        if (viewCopyText) viewCopyText.textContent = "Copied!";
+        setTimeout(() => {
+          viewCopyBtn.classList.remove("is-copied");
+          if (viewCopyText) viewCopyText.textContent = "Copy Text";
+        }, 1600);
+      } catch (err) {
+        console.error("Failed to copy note text:", err);
+      }
     });
   }
 
