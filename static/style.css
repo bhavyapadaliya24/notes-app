@@ -368,6 +368,53 @@ input:focus-visible {
   justify-content: center;
 }
 
+/* Visitor Stats Strip */
+.visitor-strip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.visitor-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background-color: var(--surface);
+  border: 1.5px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: 3px 3px 0 var(--border);
+  font-size: 0.875rem;
+}
+
+.visitor-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink);
+  flex-shrink: 0;
+}
+
+.visitor-dot.dot-coral {
+  background-color: var(--coral);
+}
+
+.visitor-dot.dot-marigold {
+  background-color: var(--marigold);
+}
+
+.visitor-num {
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.visitor-label {
+  font-weight: 600;
+  color: var(--muted);
+}
+
 /* Interactive Note Card Stack Visual */
 .hero-showcase {
   position: relative;

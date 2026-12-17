@@ -39,3 +39,27 @@ class Note(db.Model):
         self.user_id = user_id
         self.is_favorite = is_favorite
         self.is_archived = is_archived
+
+
+class SiteStats(db.Model):
+    __tablename__ = "site_stats"
+
+    id = db.Column(db.Integer, primary_key=True)
+    total_visits = db.Column(db.Integer, nullable=False, default=0)
+    unique_visitors = db.Column(db.Integer, nullable=False, default=0)
+
+    def __init__(self, id: int = 1, total_visits: int = 0, unique_visitors: int = 0) -> None:
+        self.id = id
+        self.total_visits = total_visits
+        self.unique_visitors = unique_visitors
+
+
+class Visitor(db.Model):
+    __tablename__ = "visitors"
+
+    id = db.Column(db.Integer, primary_key=True)
+    visitor_key = db.Column(db.String(64), unique=True, nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    def __init__(self, visitor_key: str) -> None:
+        self.visitor_key = visitor_key

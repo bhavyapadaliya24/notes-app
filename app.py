@@ -1,9 +1,12 @@
+import hashlib
 import os
+import uuid
 from datetime import timedelta
-from flask import Flask, render_template, request, redirect, url_for, flash, session, jsonify
+from flask import Flask, render_template, request, redirect, url_for, flash, session, jsonify, make_response
 from sqlalchemy import or_
+from sqlalchemy.exc import IntegrityError
 from werkzeug.security import generate_password_hash, check_password_hash
-from models import db, User, Note
+from models import db, User, Note, SiteStats, Visitor
 
 app = Flask(__name__)
 
@@ -33,9 +36,69 @@ with app.app_context():
     db.create_all()
 
 
+def record_home_visit():
+    stats = db.session.get(SiteStats, 1)
+    if not stats:
+        try:
+            db.session.add(SiteStats(id=1, total_visits=0, unique_visitors=0))
+            db.session.commit()
+        except IntegrityError:
+            db.session.rollback()
+
+    vid_cookie = (request.cookies.get("noteify_vid") or "").strip()
+    new_vid_to_set = None
+    is_new_unique = False
+
+    if vid_cookie:
+        visitor_hash = hashlib.sha256(vid_cookie.encode("utf-8")).hexdigest()
+        if not Visitor.query.filter_by(visitor_key=visitor_hash).first():
+            try:
+                db.session.add(Visitor(visitor_key=visitor_hash))
+                db.session.flush()
+                is_new_unique = True
+            except IntegrityError:
+                db.session.rollback()
+    else:
+        raw_vid = uuid.uuid4().hex
+        visitor_hash = hashlib.sha256(raw_vid.encode("utf-8")).hexdigest()
+        try:
+            db.session.add(Visitor(visitor_key=visitor_hash))
+            db.session.flush()
+            is_new_unique = True
+            new_vid_to_set = raw_vid
+        except IntegrityError:
+            db.session.rollback()
+
+    updates = {SiteStats.total_visits: SiteStats.total_visits + 1}
+    if is_new_unique:
+        updates[SiteStats.unique_visitors] = SiteStats.unique_visitors + 1
+
+    db.session.query(SiteStats).filter_by(id=1).update(updates)
+    db.session.commit()
+
+    stats = db.session.get(SiteStats, 1)
+    return stats.unique_visitors, stats.total_visits, new_vid_to_set
+
+
 @app.route("/")
 def home():
-    return render_template("index.html")
+    unique_visitors, total_visits, new_vid = record_home_visit()
+    resp = make_response(
+        render_template(
+            "index.html",
+            unique_visitors=unique_visitors,
+            total_visits=total_visits,
+        )
+    )
+    if new_vid:
+        resp.set_cookie(
+            "noteify_vid",
+            new_vid,
+            max_age=60 * 60 * 24 * 365 * 10,
+            httponly=True,
+            samesite="Lax",
+        )
+    return resp
 
 
 @app.route("/register", methods=["GET", "POST"])

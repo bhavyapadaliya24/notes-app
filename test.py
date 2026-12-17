@@ -4,7 +4,7 @@ import unittest
 os.environ["DATABASE_URL"] = "sqlite:///:memory:"
 
 from app import app
-from models import db, User, Note
+from models import db, User, Note, SiteStats, Visitor
 
 
 class NoteifyTestCase(unittest.TestCase):
@@ -148,6 +148,40 @@ class NoteifyTestCase(unittest.TestCase):
         res = self.client.get("/nonexistent-route")
         self.assertEqual(res.status_code, 404)
         self.assertIn(b"Page not found", res.data)
+
+    def test_visitor_counts_accuracy(self):
+        # Visitor 1 opens home page twice
+        r1 = self.client.get("/")
+        self.assertEqual(r1.status_code, 200)
+        self.assertIn(b'id="uniqueVisitorsCount">1<', r1.data)
+        self.assertIn(b'id="totalVisitsCount">1<', r1.data)
+
+        r2 = self.client.get("/")
+        self.assertIn(b'id="uniqueVisitorsCount">1<', r2.data)
+        self.assertIn(b'id="totalVisitsCount">2<', r2.data)
+
+        # Even after logging in and logging out, Visitor 1 stays 1 unique visitor
+        self.register_and_login("vis1", "vis1@example.com", "password123")
+        self.client.get("/logout")
+        r3 = self.client.get("/")
+        self.assertIn(b'id="uniqueVisitorsCount">1<', r3.data)
+        self.assertIn(b'id="totalVisitsCount">3<', r3.data)
+
+        # Visitor 2 (separate browser/client) opens home page twice
+        client2 = app.test_client()
+        r4 = client2.get("/")
+        self.assertIn(b'id="uniqueVisitorsCount">2<', r4.data)
+        self.assertIn(b'id="totalVisitsCount">4<', r4.data)
+
+        r5 = client2.get("/")
+        self.assertIn(b'id="uniqueVisitorsCount">2<', r5.data)
+        self.assertIn(b'id="totalVisitsCount">5<', r5.data)
+
+        with app.app_context():
+            stats = db.session.get(SiteStats, 1)
+            self.assertEqual(stats.unique_visitors, 2)
+            self.assertEqual(stats.total_visits, 5)
+            self.assertEqual(Visitor.query.count(), 2)
 
 
 if __name__ == "__main__":

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Noteify — Personal Notes</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=5) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=7) }}">
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -58,6 +58,20 @@
               <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">Start Writing Free &rarr;</a>
               <a href="{{ url_for('login') }}" class="btn btn-secondary btn-lg">Sign in</a>
             {% endif %}
+          </div>
+
+          <!-- Live Visitor Stats -->
+          <div class="visitor-strip" aria-label="Website visitor statistics">
+            <div class="visitor-pill">
+              <span class="visitor-dot dot-coral" aria-hidden="true"></span>
+              <span class="visitor-num" id="uniqueVisitorsCount">{{ unique_visitors }}</span>
+              <span class="visitor-label">Unique Visitors</span>
+            </div>
+            <div class="visitor-pill">
+              <span class="visitor-dot dot-marigold" aria-hidden="true"></span>
+              <span class="visitor-num" id="totalVisitsCount">{{ total_visits }}</span>
+              <span class="visitor-label">Total Opens</span>
+            </div>
           </div>
         </div>
 
