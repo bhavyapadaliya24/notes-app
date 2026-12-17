@@ -862,6 +862,26 @@ input:focus-visible {
   box-shadow: 0 0 0 3px rgba(249, 166, 108, 0.35);
 }
 
+.form-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  user-select: none;
+}
+
+.form-check input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--slate);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
 .auth-switch {
   margin-top: 22px;
   padding-top: 18px;

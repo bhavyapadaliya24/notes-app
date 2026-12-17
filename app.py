@@ -1,4 +1,5 @@
 import os
+from datetime import timedelta
 from flask import Flask, render_template, request, redirect, url_for, flash, session, jsonify
 from sqlalchemy import or_
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -14,6 +15,9 @@ app.config["SQLALCHEMY_DATABASE_URI"] = database_url
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {"pool_pre_ping": True}
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-noteify-secret-key")
+app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=3650)
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0
 
 ALLOWED_CATEGORIES = {"Work", "Personal", "Education", "Ideas", "Reading", "Others"}
@@ -96,6 +100,7 @@ def login():
             flash("Invalid username/email or password.", "error")
             return render_template("login.html")
 
+        session.permanent = bool(request.form.get("remember"))
         session["user_id"] = user.id
         session["user_name"] = user.name
         session["user_email"] = user.email

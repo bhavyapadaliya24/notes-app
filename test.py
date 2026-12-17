@@ -61,14 +61,16 @@ class NoteifyTestCase(unittest.TestCase):
             self.assertIsNotNone(user)
             self.assertNotEqual(user.password, "password123")
 
-        res_login = self.client.post("/login", data={"identifier": "bob", "password": "password123"})
+        res_login = self.client.post("/login", data={"identifier": "bob", "password": "password123", "remember": "1"})
         self.assertEqual(res_login.status_code, 302)
         self.assertIn("/dashboard", res_login.location)
+        self.assertIn("Expires=", res_login.headers.get("Set-Cookie", ""))
 
         self.client.get("/logout")
         res_email_login = self.client.post("/login", data={"identifier": "BOB@example.com", "password": "password123"})
         self.assertEqual(res_email_login.status_code, 302)
         self.assertIn("/dashboard", res_email_login.location)
+        self.assertNotIn("Expires=", res_email_login.headers.get("Set-Cookie", ""))
 
     def test_dashboard_requires_auth_and_handles_stale_session(self):
         res = self.client.get("/dashboard", follow_redirects=False)

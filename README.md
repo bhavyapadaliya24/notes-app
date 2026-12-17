@@ -83,6 +83,11 @@ Vercel runs serverless functions on a read-only filesystem, so connect an extern
 | `SECRET_KEY` | Random secret string used to sign Flask sessions |
 | `FLASK_DEBUG` | Set to `0` in production |
 
+## Author
+
+Created by **Bhavya Padaliya**  
+GitHub: [https://github.com/bhavyapadaliya24](https://github.com/bhavyapadaliya24)
+
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
